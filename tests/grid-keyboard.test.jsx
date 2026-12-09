@@ -64,3 +64,16 @@ it('supports row and board boundaries with Home and End', async () => {
   await press(document.activeElement, 'Home', { ctrlKey: true });
   expect(document.activeElement).toBe(cell(0, 0));
 });
+
+it('runs one cell action for a synthesized activation and no action for the pointer click', async () => {
+  const target = cell(0, 0);
+  await act(() => target.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })));
+  expect(onCellAction).not.toHaveBeenCalled();
+
+  await act(() => target.click());
+  expect(onCellAction).toHaveBeenCalledExactlyOnceWith(0, 0, { commitHistory: true });
+
+  onCellAction.mockClear();
+  await press(target, 'Enter');
+  expect(onCellAction).toHaveBeenCalledExactlyOnceWith(0, 0, { commitHistory: true });
+});

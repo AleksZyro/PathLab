@@ -144,6 +144,11 @@ export default function GridBoard({ dictionary, grid, isRunning, tool, terrainCo
             }
           }}
           onKeyDown={handleCellKeyDown}
+          onClick={(event) => {
+            if (isRunning || event.detail !== 0) return;
+            const cell = getCell(event.target, event.currentTarget);
+            if (cell) paintCell(cell.row, cell.col, { commitHistory: true });
+          }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
         >
