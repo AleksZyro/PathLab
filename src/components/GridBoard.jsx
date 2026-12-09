@@ -1,4 +1,4 @@
-import { memo, useRef } from 'react';
+import { memo, useRef, useState } from 'react';
 import { COLS, makeKey } from '../utils/grid.js';
 
 const legendKeys = ['start', 'target', 'wall', 'water', 'mud', 'frontier', 'visited', 'path', 'empty'];
@@ -12,7 +12,7 @@ const arrowOffsets = {
   ArrowLeft: [0, -1]
 };
 
-const GridCell = memo(function GridCell({ cell, mergedClasses, label, disabled }) {
+const GridCell = memo(function GridCell({ cell, mergedClasses, label, disabled, tabIndex }) {
   return (
     <button
       data-grid-cell="true"
@@ -20,7 +20,7 @@ const GridCell = memo(function GridCell({ cell, mergedClasses, label, disabled }
       data-col={cell.col}
       className={`cell ${cell.type} ${mergedClasses}`.trim()}
       aria-label={label}
-      tabIndex={cell.type === 'start' ? 0 : -1}
+      tabIndex={tabIndex}
       disabled={disabled}
     />
   );
@@ -41,6 +41,7 @@ function getMergedCellClasses(grid, cell) {
 
 export default function GridBoard({ dictionary, grid, isRunning, tool, terrainCost, onCellAction, onHoverCell, onLeaveGrid }) {
   const isPainting = useRef(false);
+  const [focusKey, setFocusKey] = useState(null);
   const lastPaintedCell = useRef(null);
   const isBrushTool = brushTools.includes(tool);
 
@@ -96,6 +97,16 @@ export default function GridBoard({ dictionary, grid, isRunning, tool, terrainCo
       return;
     }
 
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      const towardsEnd = event.key === 'End';
+      const entireGrid = event.ctrlKey || event.metaKey;
+      const row = entireGrid ? (towardsEnd ? grid.length - 1 : 0) : cell.row;
+      const col = towardsEnd ? grid[row].length - 1 : 0;
+      event.currentTarget.querySelector(`[data-row="${row}"][data-col="${col}"]`)?.focus();
+      return;
+    }
+
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       paintCell(cell.row, cell.col, { commitHistory: true });
@@ -127,9 +138,17 @@ export default function GridBoard({ dictionary, grid, isRunning, tool, terrainCo
           style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}
           onFocus={(event) => {
             const cell = getCell(event.target, event.currentTarget);
-            if (cell) onHoverCell(cell);
+            if (cell) {
+              setFocusKey(makeKey(cell.row, cell.col));
+              onHoverCell(cell);
+            }
           }}
           onKeyDown={handleCellKeyDown}
+          onClick={(event) => {
+            if (isRunning || event.detail !== 0) return;
+            const cell = getCell(event.target, event.currentTarget);
+            if (cell) paintCell(cell.row, cell.col, { commitHistory: true });
+          }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
         >
@@ -140,6 +159,7 @@ export default function GridBoard({ dictionary, grid, isRunning, tool, terrainCo
               mergedClasses={getMergedCellClasses(grid, cell)}
               label={getCellLabel(cell)}
               disabled={isRunning}
+              tabIndex={(focusKey === null ? cell.type === 'start' : focusKey === makeKey(cell.row, cell.col)) ? 0 : -1}
             />
           )))}
         </div>

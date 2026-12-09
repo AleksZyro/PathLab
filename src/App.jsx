@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { algorithmIds, measureAlgorithm } from './algorithms/pathfinding.js';
 import ActionPanel from './components/ActionPanel.jsx';
 import Controls from './components/Controls.jsx';
@@ -32,7 +32,6 @@ import {
   getTerrainCostTotal,
   isBlockedForSpecialTool,
   moveSpecialNode,
-  sameNode,
   setCellType
 } from './utils/grid.js';
 
@@ -75,6 +74,8 @@ export default function App() {
   const [algorithm, setAlgorithm] = useState('bfs');
   const [speed, setSpeed] = useState(45);
   const [isRunning, setIsRunning] = useState(false);
+  const runVersion = useRef(0);
+  useEffect(() => () => { runVersion.current += 1; }, []);
   const [showOnboarding, setShowOnboarding] = useState(true);
   const [statusMessage, setStatusMessage] = useState(dictionaries.de.status.initial);
   const [stats, setStats] = useState(emptyStats);
@@ -115,25 +116,22 @@ export default function App() {
 
   const updateCell = (row, col, { commitHistory = true } = {}) => {
     if (isRunning) return;
+    const node = { row, col };
+    const cell = grid[row][col];
+    const isEndpointTool = tool === 'start' || tool === 'target';
+    const endpoint = tool === 'start' ? 'startNode' : 'targetNode';
+    const nextType = tool === 'erase' ? 'empty' : tool;
+    if (isEndpointTool ? (isBlockedForSpecialTool(cell) || cell.type === 'wall')
+      : (isBlockedForSpecialTool(cell) || (cell.previousType ?? cell.type) === nextType)) return;
+
     playClickSound();
     if (commitHistory) pushHistory();
-
-    const node = { row, col };
     setBoard((current) => {
-      const cell = current.grid[row][col];
-      if (tool === 'start' || tool === 'target') {
-        const endpoint = tool === 'start' ? 'startNode' : 'targetNode';
-        const other = tool === 'start' ? current.targetNode : current.startNode;
-        if (!sameNode(node, other) && cell.type !== 'wall') {
-          return { ...current, grid: moveSpecialNode(current.grid, current[endpoint], node, tool), [endpoint]: node, preset: 'custom' };
-        }
-      }
-
       const cleanGrid = cloneGridWithClearedSearch(current.grid);
-      if (tool !== 'start' && tool !== 'target' && !isBlockedForSpecialTool(cell)) {
-        return { ...current, grid: setCellType(cleanGrid, node, tool === 'erase' ? 'empty' : tool), preset: 'custom' };
+      if (isEndpointTool) {
+        return { ...current, grid: moveSpecialNode(cleanGrid, current[endpoint], node, tool), [endpoint]: node, preset: 'custom' };
       }
-      return { ...current, grid: cleanGrid, preset: 'custom' };
+      return { ...current, grid: setCellType(cleanGrid, node, nextType), preset: 'custom' };
     });
     clearResults();
   };
@@ -161,7 +159,7 @@ export default function App() {
   const handleKeyDown = useEffectEvent((event) => {
     const target = event.target;
     const isTyping = ['INPUT', 'SELECT', 'TEXTAREA'].includes(target?.tagName) || target?.isContentEditable;
-    if (isTyping || isRunning) return;
+    if (isTyping || isRunning || event.defaultPrevented || event.altKey || event.repeat) return;
 
     const key = event.key.toLowerCase();
     if ((event.ctrlKey || event.metaKey) && key === 'z' && !event.shiftKey) {
@@ -217,8 +215,17 @@ export default function App() {
     setStatusMessage(dictionary.status.pathCleared);
   };
 
+  const stopSearch = () => {
+    runVersion.current += 1;
+    setIsRunning(false);
+    setBoard((current) => ({ ...current, grid: cloneGridWithClearedSearch(current.grid) }));
+    clearResults();
+    setStatusMessage(dictionary.status.stopped);
+  };
+
   const visualize = async () => {
     if (isRunning) return;
+    const version = ++runVersion.current;
     playSimulationStartSound();
     setIsRunning(true);
     setShowOnboarding(false);
@@ -233,14 +240,22 @@ export default function App() {
     const animationStartedAt = performance.now();
 
     const events = result.explorationEvents ?? result.visitedOrder.map((node) => ({ node, type: 'visited' }));
-    for (const event of events) {
-      setBoard((current) => ({ ...current, grid: applySearchType(current.grid, event.node, event.type) }));
-      await wait(delay);
-    }
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      const explored = events.reduce((current, event) => applySearchType(current, event.node, event.type), preparedGrid);
+      const finalGrid = result.path.reduce((current, node) => applySearchType(current, node, 'path'), explored);
+      setBoard((current) => ({ ...current, grid: finalGrid }));
+    } else {
+      for (const event of events) {
+        setBoard((current) => ({ ...current, grid: applySearchType(current.grid, event.node, event.type) }));
+        await wait(delay);
+        if (runVersion.current !== version) return;
+      }
 
-    for (const node of result.path) {
-      setBoard((current) => ({ ...current, grid: applySearchType(current.grid, node, 'path') }));
-      await wait(Math.max(8, delay * 1.6));
+      for (const node of result.path) {
+        setBoard((current) => ({ ...current, grid: applySearchType(current.grid, node, 'path') }));
+        await wait(Math.max(8, delay * 1.6));
+        if (runVersion.current !== version) return;
+      }
     }
 
     const animationMs = Math.round(performance.now() - animationStartedAt);
@@ -331,6 +346,7 @@ export default function App() {
             canRedo={redoStack.length > 0}
             statusMessage={statusMessage}
             onRun={visualize}
+            onStop={stopSearch}
             onCompare={compareAlgorithms}
             onUndo={undo}
             onRedo={redo}
