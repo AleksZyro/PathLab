@@ -1,0 +1,34 @@
+// @vitest-environment jsdom
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import App from '../src/App.jsx';
+
+let host;
+let root;
+beforeEach(async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  host = document.body.appendChild(document.createElement('div'));
+  root = createRoot(host);
+  await act(() => root.render(createElement(App)));
+});
+afterEach(async () => {
+  await act(() => root.unmount());
+  host.remove();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+it('keeps Undo disabled after trying to paint an endpoint', async () => {
+  await act(() => host.querySelector('.cell.start').click());
+  expect(host.querySelector('.history-button').disabled).toBe(true);
+
+  const free = host.querySelector('.cell.empty');
+  await act(() => free.click());
+  expect(free.classList.contains('wall')).toBe(true);
+  expect(host.querySelector('.history-button').disabled).toBe(false);
+  await act(() => free.click());
+  await act(() => host.querySelector('.history-button').click());
+  expect(free.classList.contains('empty')).toBe(true);
+  expect(host.querySelector('.history-button').disabled).toBe(true);
+});

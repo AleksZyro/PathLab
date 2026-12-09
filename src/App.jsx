@@ -32,7 +32,6 @@ import {
   getTerrainCostTotal,
   isBlockedForSpecialTool,
   moveSpecialNode,
-  sameNode,
   setCellType
 } from './utils/grid.js';
 
@@ -115,25 +114,22 @@ export default function App() {
 
   const updateCell = (row, col, { commitHistory = true } = {}) => {
     if (isRunning) return;
+    const node = { row, col };
+    const cell = grid[row][col];
+    const isEndpointTool = tool === 'start' || tool === 'target';
+    const endpoint = tool === 'start' ? 'startNode' : 'targetNode';
+    const nextType = tool === 'erase' ? 'empty' : tool;
+    if (isEndpointTool ? (isBlockedForSpecialTool(cell) || cell.type === 'wall')
+      : (isBlockedForSpecialTool(cell) || (cell.previousType ?? cell.type) === nextType)) return;
+
     playClickSound();
     if (commitHistory) pushHistory();
-
-    const node = { row, col };
     setBoard((current) => {
-      const cell = current.grid[row][col];
-      if (tool === 'start' || tool === 'target') {
-        const endpoint = tool === 'start' ? 'startNode' : 'targetNode';
-        const other = tool === 'start' ? current.targetNode : current.startNode;
-        if (!sameNode(node, other) && cell.type !== 'wall') {
-          return { ...current, grid: moveSpecialNode(current.grid, current[endpoint], node, tool), [endpoint]: node, preset: 'custom' };
-        }
-      }
-
       const cleanGrid = cloneGridWithClearedSearch(current.grid);
-      if (tool !== 'start' && tool !== 'target' && !isBlockedForSpecialTool(cell)) {
-        return { ...current, grid: setCellType(cleanGrid, node, tool === 'erase' ? 'empty' : tool), preset: 'custom' };
+      if (isEndpointTool) {
+        return { ...current, grid: moveSpecialNode(cleanGrid, current[endpoint], node, tool), [endpoint]: node, preset: 'custom' };
       }
-      return { ...current, grid: cleanGrid, preset: 'custom' };
+      return { ...current, grid: setCellType(cleanGrid, node, nextType), preset: 'custom' };
     });
     clearResults();
   };
