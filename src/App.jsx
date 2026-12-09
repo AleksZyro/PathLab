@@ -240,16 +240,22 @@ export default function App() {
     const animationStartedAt = performance.now();
 
     const events = result.explorationEvents ?? result.visitedOrder.map((node) => ({ node, type: 'visited' }));
-    for (const event of events) {
-      setBoard((current) => ({ ...current, grid: applySearchType(current.grid, event.node, event.type) }));
-      await wait(delay);
-      if (runVersion.current !== version) return;
-    }
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      const explored = events.reduce((current, event) => applySearchType(current, event.node, event.type), preparedGrid);
+      const finalGrid = result.path.reduce((current, node) => applySearchType(current, node, 'path'), explored);
+      setBoard((current) => ({ ...current, grid: finalGrid }));
+    } else {
+      for (const event of events) {
+        setBoard((current) => ({ ...current, grid: applySearchType(current.grid, event.node, event.type) }));
+        await wait(delay);
+        if (runVersion.current !== version) return;
+      }
 
-    for (const node of result.path) {
-      setBoard((current) => ({ ...current, grid: applySearchType(current.grid, node, 'path') }));
-      await wait(Math.max(8, delay * 1.6));
-      if (runVersion.current !== version) return;
+      for (const node of result.path) {
+        setBoard((current) => ({ ...current, grid: applySearchType(current.grid, node, 'path') }));
+        await wait(Math.max(8, delay * 1.6));
+        if (runVersion.current !== version) return;
+      }
     }
 
     const animationMs = Math.round(performance.now() - animationStartedAt);

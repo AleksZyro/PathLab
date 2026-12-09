@@ -58,3 +58,13 @@ it('cancels animation without repainting from a waiting frame', async () => {
   expect(host.querySelector('.action-status').textContent).toBe('Suche gestoppt.');
   expect(host.querySelectorAll('.grid .visited, .grid .frontier, .grid .path')).toHaveLength(0);
 });
+
+it('shows the resulting path immediately when reduced motion is requested', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })));
+  const button = host.querySelector('.top-action-row .primary');
+  await act(() => button.click());
+
+  expect(button.textContent).not.toBe('Suche stoppen');
+  expect(host.querySelectorAll('.grid .path').length).toBeGreaterThan(0);
+});
