@@ -32,3 +32,18 @@ it('keeps Undo disabled after trying to paint an endpoint', async () => {
   expect(free.classList.contains('empty')).toBe(true);
   expect(host.querySelector('.history-button').disabled).toBe(true);
 });
+
+it('leaves modified, repeated, and already handled undo shortcuts alone', async () => {
+  await act(() => host.querySelector('.cell.empty').click());
+  const undo = host.querySelector('.history-button');
+  for (const modifiers of [{ altKey: true }, { repeat: true }, { defaultPrevented: true }]) {
+    const event = new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, cancelable: true, ...modifiers });
+    if (modifiers.defaultPrevented) event.preventDefault();
+    await act(() => window.dispatchEvent(event));
+    expect(undo.disabled).toBe(false);
+    expect(event.defaultPrevented).toBe(Boolean(modifiers.defaultPrevented));
+  }
+
+  await act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, cancelable: true })));
+  expect(undo.disabled).toBe(true);
+});

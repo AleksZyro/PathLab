@@ -157,7 +157,7 @@ export default function App() {
   const handleKeyDown = useEffectEvent((event) => {
     const target = event.target;
     const isTyping = ['INPUT', 'SELECT', 'TEXTAREA'].includes(target?.tagName) || target?.isContentEditable;
-    if (isTyping || isRunning) return;
+    if (isTyping || isRunning || event.defaultPrevented || event.altKey || event.repeat) return;
 
     const key = event.key.toLowerCase();
     if ((event.ctrlKey || event.metaKey) && key === 'z' && !event.shiftKey) {
