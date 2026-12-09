@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { algorithmIds, measureAlgorithm } from './algorithms/pathfinding.js';
 import ActionPanel from './components/ActionPanel.jsx';
 import Controls from './components/Controls.jsx';
@@ -74,6 +74,8 @@ export default function App() {
   const [algorithm, setAlgorithm] = useState('bfs');
   const [speed, setSpeed] = useState(45);
   const [isRunning, setIsRunning] = useState(false);
+  const runVersion = useRef(0);
+  useEffect(() => () => { runVersion.current += 1; }, []);
   const [showOnboarding, setShowOnboarding] = useState(true);
   const [statusMessage, setStatusMessage] = useState(dictionaries.de.status.initial);
   const [stats, setStats] = useState(emptyStats);
@@ -213,8 +215,17 @@ export default function App() {
     setStatusMessage(dictionary.status.pathCleared);
   };
 
+  const stopSearch = () => {
+    runVersion.current += 1;
+    setIsRunning(false);
+    setBoard((current) => ({ ...current, grid: cloneGridWithClearedSearch(current.grid) }));
+    clearResults();
+    setStatusMessage(dictionary.status.stopped);
+  };
+
   const visualize = async () => {
     if (isRunning) return;
+    const version = ++runVersion.current;
     playSimulationStartSound();
     setIsRunning(true);
     setShowOnboarding(false);
@@ -232,11 +243,13 @@ export default function App() {
     for (const event of events) {
       setBoard((current) => ({ ...current, grid: applySearchType(current.grid, event.node, event.type) }));
       await wait(delay);
+      if (runVersion.current !== version) return;
     }
 
     for (const node of result.path) {
       setBoard((current) => ({ ...current, grid: applySearchType(current.grid, node, 'path') }));
       await wait(Math.max(8, delay * 1.6));
+      if (runVersion.current !== version) return;
     }
 
     const animationMs = Math.round(performance.now() - animationStartedAt);
@@ -327,6 +340,7 @@ export default function App() {
             canRedo={redoStack.length > 0}
             statusMessage={statusMessage}
             onRun={visualize}
+            onStop={stopSearch}
             onCompare={compareAlgorithms}
             onUndo={undo}
             onRedo={redo}

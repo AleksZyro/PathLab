@@ -16,6 +16,7 @@
     "dismiss": "Verstanden"
   },
   "controls": {
+    "stop": "Suche stoppen",
     "title": "Steuerung",
     "algorithm": "Algorithmus",
     "preset": "Beispiel laden",
@@ -112,6 +113,7 @@
     "timingNote": "Berechnung ohne Animation; Einzelmessungen sind keine belastbaren Benchmarks."
   },
   "status": {
+    "stopped": "Suche gestoppt.",
     "initial": "Zeichne Wände, wähle einen Algorithmus und starte die Visualisierung.",
     "reset": "Grid zurückgesetzt. Bereit für eine neue Visualisierung.",
     "wallsCleared": "Hindernisse gelöscht.",

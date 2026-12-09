@@ -47,3 +47,14 @@ it('leaves modified, repeated, and already handled undo shortcuts alone', async 
   await act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, cancelable: true })));
   expect(undo.disabled).toBe(true);
 });
+
+it('cancels animation without repainting from a waiting frame', async () => {
+  vi.useFakeTimers();
+  const button = host.querySelector('.top-action-row .primary');
+  await act(() => button.click());
+  expect(button.textContent).toBe('Suche stoppen');
+  await act(() => button.click());
+  await act(() => vi.runAllTimersAsync());
+  expect(host.querySelector('.action-status').textContent).toBe('Suche gestoppt.');
+  expect(host.querySelectorAll('.grid .visited, .grid .frontier, .grid .path')).toHaveLength(0);
+});

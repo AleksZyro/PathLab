@@ -16,6 +16,7 @@
     "dismiss": "Got it"
   },
   "controls": {
+    "stop": "Stop search",
     "title": "Controls",
     "algorithm": "Algorithm",
     "preset": "Load example",
@@ -112,6 +113,7 @@
     "timingNote": "Calculation excludes animation; single measurements are not reliable benchmarks."
   },
   "status": {
+    "stopped": "Search stopped.",
     "initial": "Draw walls, choose an algorithm, then run the visualization.",
     "reset": "Grid reset. Ready for a new visualization.",
     "wallsCleared": "Obstacles cleared.",
