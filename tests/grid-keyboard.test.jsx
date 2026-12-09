@@ -48,3 +48,19 @@ it('returns by Tab to the last cell reached with the arrow keys', async () => {
   expect(start.tabIndex).toBe(-1);
   expect(host.querySelectorAll('.cell[tabindex="0"]')).toHaveLength(1);
 });
+
+it('supports row and board boundaries with Home and End', async () => {
+  const start = host.querySelector('.cell.start');
+  const row = Number(start.dataset.row);
+  const last = createGrid().at(-1);
+  const lastRow = createGrid().length - 1;
+  await act(() => start.focus());
+  await press(start, 'End');
+  expect(document.activeElement).toBe(cell(row, last.length - 1));
+  await press(document.activeElement, 'Home');
+  expect(document.activeElement).toBe(cell(row, 0));
+  await press(document.activeElement, 'End', { ctrlKey: true });
+  expect(document.activeElement).toBe(cell(lastRow, last.length - 1));
+  await press(document.activeElement, 'Home', { ctrlKey: true });
+  expect(document.activeElement).toBe(cell(0, 0));
+});

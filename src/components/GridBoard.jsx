@@ -97,6 +97,16 @@ export default function GridBoard({ dictionary, grid, isRunning, tool, terrainCo
       return;
     }
 
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      const towardsEnd = event.key === 'End';
+      const entireGrid = event.ctrlKey || event.metaKey;
+      const row = entireGrid ? (towardsEnd ? grid.length - 1 : 0) : cell.row;
+      const col = towardsEnd ? grid[row].length - 1 : 0;
+      event.currentTarget.querySelector(`[data-row="${row}"][data-col="${col}"]`)?.focus();
+      return;
+    }
+
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       paintCell(cell.row, cell.col, { commitHistory: true });
