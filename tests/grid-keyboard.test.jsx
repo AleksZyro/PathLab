@@ -1,0 +1,50 @@
+// @vitest-environment jsdom
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import GridBoard from '../src/components/GridBoard.jsx';
+import dictionary from '../src/i18n/en.json';
+import { createGrid } from '../src/utils/grid.js';
+
+let root;
+let host;
+let onCellAction;
+beforeEach(async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  host = document.body.appendChild(document.createElement('div'));
+  root = createRoot(host);
+  onCellAction = vi.fn();
+  await act(() => root.render(createElement(GridBoard, {
+    dictionary, grid: createGrid(), isRunning: false, tool: 'wall', terrainCost: 0,
+    onCellAction, onHoverCell: vi.fn(), onLeaveGrid: vi.fn()
+  })));
+});
+
+afterEach(async () => {
+  await act(() => root.unmount());
+  host.remove();
+  vi.unstubAllGlobals();
+});
+
+function cell(row, col) {
+  return host.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+}
+
+function press(node, key, modifiers = {}) {
+  return act(() => {
+    node.dispatchEvent(new KeyboardEvent('keydown', {
+      key, bubbles: true, cancelable: true, ...modifiers
+    }));
+  });
+}
+
+it('returns by Tab to the last cell reached with the arrow keys', async () => {
+  const start = host.querySelector('.cell.start');
+  await act(() => start.focus());
+  await press(start, 'ArrowRight');
+  const next = cell(Number(start.dataset.row), Number(start.dataset.col) + 1);
+  expect(document.activeElement).toBe(next);
+  expect(next.tabIndex).toBe(0);
+  expect(start.tabIndex).toBe(-1);
+  expect(host.querySelectorAll('.cell[tabindex="0"]')).toHaveLength(1);
+});
