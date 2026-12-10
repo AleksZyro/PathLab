@@ -12,19 +12,19 @@ export default function ComparePanel({ dictionary, rows }) {
           <caption>{dictionary.compare.timingNote}</caption>
           <thead>
             <tr>
-              <th>{dictionary.compare.algorithm}</th>
-              <th>{dictionary.compare.found}</th>
-              <th>{dictionary.compare.cost}</th>
-              <th>{dictionary.compare.length}</th>
-              <th>{dictionary.compare.visited}</th>
-              <th>{dictionary.compare.ms}</th>
-              <th>{dictionary.compare.optimality}</th>
+              <th scope="col">{dictionary.compare.algorithm}</th>
+              <th scope="col">{dictionary.compare.found}</th>
+              <th scope="col">{dictionary.compare.cost}</th>
+              <th scope="col">{dictionary.compare.length}</th>
+              <th scope="col">{dictionary.compare.visited}</th>
+              <th scope="col">{dictionary.compare.ms}</th>
+              <th scope="col">{dictionary.compare.optimality}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => (
               <tr key={row.id}>
-                <td>{dictionary.algorithms[row.id].name}</td>
+                <th scope="row">{dictionary.algorithms[row.id].name}</th>
                 <td>{row.found ? dictionary.compare.yes : dictionary.compare.no}</td>
                 <td>{row.pathCost}</td>
                 <td>{row.pathLength}</td>
