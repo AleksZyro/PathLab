@@ -104,3 +104,14 @@ describe('invalid grid coordinates', () => {
     expect(setCellType(grid, node, 'wall')).toBe(grid);
   });
 });
+
+it('keeps both endpoints when an endpoint move has an invalid destination', () => {
+  const start = { row: 0, col: 0 };
+  const target = { row: 0, col: 4 };
+  const grid = createGrid(start, target);
+
+  expect(moveSpecialNode(grid, start, target, 'start')).toBe(grid);
+  expect(moveSpecialNode(grid, target, start, 'target')).toBe(grid);
+  expect(moveSpecialNode(grid, start, { row: -1, col: 0 }, 'start')).toBe(grid);
+  expect(moveSpecialNode(grid, { row: 1, col: 1 }, target, 'start')).toBe(grid);
+});
