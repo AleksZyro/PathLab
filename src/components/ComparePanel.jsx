@@ -5,9 +5,9 @@ export default function ComparePanel({ dictionary, rows }) {
     <section className="compare-card">
       <div>
         <p className="eyebrow">{dictionary.compare.kicker}</p>
-        <h2>{dictionary.compare.title}</h2>
+        <h2 id="comparison-title">{dictionary.compare.title}</h2>
       </div>
-      <div className="compare-table-wrap">
+      <div className="compare-table-wrap" role="region" aria-labelledby="comparison-title" tabIndex={0}>
         <table className="compare-table">
           <caption>{dictionary.compare.timingNote}</caption>
           <thead>
