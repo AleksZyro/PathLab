@@ -9,7 +9,7 @@ export function createUndoState(undoStack, redoStack, currentSnapshot) {
   return {
     snapshot: undoStack.at(-1),
     undoStack: undoStack.slice(0, -1),
-    redoStack: [...redoStack, currentSnapshot]
+    redoStack: pushHistoryEntry(redoStack, currentSnapshot)
   };
 }
 
@@ -17,7 +17,7 @@ export function createRedoState(undoStack, redoStack, currentSnapshot) {
   if (!redoStack.length) return null;
   return {
     snapshot: redoStack.at(-1),
-    undoStack: [...undoStack, currentSnapshot],
+    undoStack: pushHistoryEntry(undoStack, currentSnapshot),
     redoStack: redoStack.slice(0, -1)
   };
 }

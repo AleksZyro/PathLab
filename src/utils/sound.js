@@ -18,14 +18,20 @@ const soundProfile = {
 function getAudioContext() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) return null;
-  if (!audioContext) audioContext = new AudioContextClass();
+  if (!audioContext || audioContext.state === 'closed') {
+    try {
+      audioContext = new AudioContextClass();
+    } catch {
+      return null;
+    }
+  }
   return audioContext;
 }
 
 function playTone(profile) {
   const context = getAudioContext();
   if (!context) return;
-  if (context.state === 'suspended') context.resume();
+  if (context.state === 'suspended') void context.resume().catch(() => {});
 
   const oscillator = context.createOscillator();
   const gain = context.createGain();

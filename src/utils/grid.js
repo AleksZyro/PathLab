@@ -56,7 +56,8 @@ export function cloneGridWithClearedSearch(grid) {
 }
 
 export function setCellType(grid, node, type) {
-  const cell = grid[node.row][node.col];
+  const cell = grid[node?.row]?.[node?.col];
+  if (!cell) return grid;
   if (cell.type === type && cell.previousType === undefined) return grid;
 
   const nextGrid = [...grid];
@@ -67,6 +68,11 @@ export function setCellType(grid, node, type) {
 }
 
 export function moveSpecialNode(grid, previousNode, nextNode, type) {
+  const from = grid[previousNode?.row]?.[previousNode?.col];
+  const to = grid[nextNode?.row]?.[nextNode?.col];
+  if (!from || !to || from.type !== type || (from !== to && isBlockedForSpecialTool(to))) {
+    return grid;
+  }
   const cleanGrid = cloneGridWithClearedSearch(grid);
   if (sameNode(previousNode, nextNode)) return cleanGrid;
   return setCellType(setCellType(cleanGrid, previousNode, 'empty'), nextNode, type);

@@ -91,3 +91,27 @@ describe('grid search state restoration', () => {
     expect(grid.flat().filter((cell) => cell.type === 'target')).toHaveLength(1);
   });
 });
+
+describe('invalid grid coordinates', () => {
+  it.each([
+    ['negative row', { row: -1, col: 1 }],
+    ['negative column', { row: 1, col: -1 }],
+    ['past last row', { row: ROWS, col: 1 }],
+    ['past last column', { row: 1, col: COLS }],
+    ['missing coordinate', null]
+  ])('leaves the grid unchanged for %s', (_, node) => {
+    const grid = createGrid();
+    expect(setCellType(grid, node, 'wall')).toBe(grid);
+  });
+});
+
+it('keeps both endpoints when an endpoint move has an invalid destination', () => {
+  const start = { row: 0, col: 0 };
+  const target = { row: 0, col: 4 };
+  const grid = createGrid(start, target);
+
+  expect(moveSpecialNode(grid, start, target, 'start')).toBe(grid);
+  expect(moveSpecialNode(grid, target, start, 'target')).toBe(grid);
+  expect(moveSpecialNode(grid, start, { row: -1, col: 0 }, 'start')).toBe(grid);
+  expect(moveSpecialNode(grid, { row: 1, col: 1 }, target, 'start')).toBe(grid);
+});

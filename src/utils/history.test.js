@@ -26,3 +26,16 @@ describe('history stack helpers', () => {
     expect(result.redoStack).toEqual([]);
   });
 });
+
+it('keeps undo and redo transitions bounded even with full input stacks', () => {
+  const stack = Array.from({ length: HISTORY_LIMIT }, (_, index) => ({ id: index }));
+  const current = { id: 'current' };
+
+  const undo = createUndoState(stack, stack, current);
+  const redo = createRedoState(stack, stack, current);
+
+  expect(undo.redoStack).toEqual([...stack.slice(1), current]);
+  expect(redo.undoStack).toEqual([...stack.slice(1), current]);
+  expect(stack).toHaveLength(HISTORY_LIMIT);
+  expect(stack[0]).toEqual({ id: 0 });
+});
