@@ -91,3 +91,16 @@ describe('grid search state restoration', () => {
     expect(grid.flat().filter((cell) => cell.type === 'target')).toHaveLength(1);
   });
 });
+
+describe('invalid grid coordinates', () => {
+  it.each([
+    ['negative row', { row: -1, col: 1 }],
+    ['negative column', { row: 1, col: -1 }],
+    ['past last row', { row: ROWS, col: 1 }],
+    ['past last column', { row: 1, col: COLS }],
+    ['missing coordinate', null]
+  ])('leaves the grid unchanged for %s', (_, node) => {
+    const grid = createGrid();
+    expect(setCellType(grid, node, 'wall')).toBe(grid);
+  });
+});

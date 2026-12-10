@@ -56,7 +56,8 @@ export function cloneGridWithClearedSearch(grid) {
 }
 
 export function setCellType(grid, node, type) {
-  const cell = grid[node.row][node.col];
+  const cell = grid[node?.row]?.[node?.col];
+  if (!cell) return grid;
   if (cell.type === type && cell.previousType === undefined) return grid;
 
   const nextGrid = [...grid];
