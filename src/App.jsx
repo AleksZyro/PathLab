@@ -21,6 +21,7 @@ import {
   playUndoSound
 } from './utils/sound.js';
 import { createRedoState, createUndoState, pushHistoryEntry } from './utils/history.js';
+import { readPreferences, writePreferences } from './utils/preferences.js';
 import { createPreset } from './utils/presets.js';
 import {
   DEFAULT_START,
@@ -65,19 +66,19 @@ function createBoard(grid = createGrid(), startNode = DEFAULT_START, targetNode 
 }
 
 export default function App() {
-  const [language, setLanguage] = useState('de');
+  const [preferences, setPreferences] = useState(readPreferences);
+  const { language, theme, speed } = preferences;
   const dictionary = dictionaries[language];
-  const [theme, setTheme] = useState('dark');
+  useEffect(() => writePreferences(preferences), [preferences]);
   const [board, setBoard] = useState(createBoard);
   const { grid, startNode, targetNode, preset } = board;
   const [tool, setTool] = useState('wall');
   const [algorithm, setAlgorithm] = useState('bfs');
-  const [speed, setSpeed] = useState(45);
   const [isRunning, setIsRunning] = useState(false);
   const runVersion = useRef(0);
   useEffect(() => () => { runVersion.current += 1; }, []);
   const [showOnboarding, setShowOnboarding] = useState(true);
-  const [statusMessage, setStatusMessage] = useState(dictionaries.de.status.initial);
+  const [status, setStatus] = useState({ key: 'initial' });
   const [stats, setStats] = useState(emptyStats);
   const [comparisonRows, setComparisonRows] = useState([]);
   const [hoveredNode, setHoveredNode] = useState(null);
@@ -86,6 +87,11 @@ export default function App() {
   const [redoStack, setRedoStack] = useState([]);
 
   const activeAlgorithm = { id: algorithm, ...dictionary.algorithms[algorithm] };
+  const statusMessage = translate(dictionary.status[status.key], {
+    algorithm: dictionary.algorithms[status.algorithm]?.name,
+    count: status.count,
+    preset: dictionary.presets[status.preset]
+  });
   const hoveredCell = hoveredNode ? grid[hoveredNode.row][hoveredNode.col] : null;
 
   const wallCount = useMemo(() => countCells(grid, 'wall'), [grid]);
@@ -109,20 +115,18 @@ export default function App() {
 
   const switchLanguage = (nextLanguage) => {
     playClickSound();
-    setLanguage(nextLanguage);
-    setStatusMessage(dictionaries[nextLanguage].status.initial);
-    setExplanationKey('ready');
+    setPreferences((current) => ({ ...current, language: nextLanguage }));
   };
 
   const updateCell = (row, col, { commitHistory = true } = {}) => {
-    if (isRunning) return;
+    if (isRunning) return false;
     const node = { row, col };
     const cell = grid[row][col];
     const isEndpointTool = tool === 'start' || tool === 'target';
     const endpoint = tool === 'start' ? 'startNode' : 'targetNode';
     const nextType = tool === 'erase' ? 'empty' : tool;
     if (isEndpointTool ? (isBlockedForSpecialTool(cell) || cell.type === 'wall')
-      : (isBlockedForSpecialTool(cell) || (cell.previousType ?? cell.type) === nextType)) return;
+      : (isBlockedForSpecialTool(cell) || (cell.previousType ?? cell.type) === nextType)) return false;
 
     playClickSound();
     if (commitHistory) pushHistory();
@@ -134,6 +138,7 @@ export default function App() {
       return { ...current, grid: setCellType(cleanGrid, node, nextType), preset: 'custom' };
     });
     clearResults();
+    return true;
   };
 
   const undo = () => {
@@ -143,7 +148,7 @@ export default function App() {
     setUndoStack(nextState.undoStack);
     setRedoStack(nextState.redoStack);
     restoreSnapshot(nextState.snapshot);
-    setStatusMessage(dictionary.status.undo);
+    setStatus({ key: 'undo' });
   };
 
   const redo = () => {
@@ -153,7 +158,7 @@ export default function App() {
     setUndoStack(nextState.undoStack);
     setRedoStack(nextState.redoStack);
     restoreSnapshot(nextState.snapshot);
-    setStatusMessage(dictionary.status.redo);
+    setStatus({ key: 'redo' });
   };
 
   const handleKeyDown = useEffectEvent((event) => {
@@ -189,7 +194,7 @@ export default function App() {
     pushHistory();
     const nextPreset = createPreset(presetId);
     restoreSnapshot(createBoard(nextPreset.grid, nextPreset.start, nextPreset.target, presetId));
-    setStatusMessage(translate(dictionary.status.presetLoaded, { preset: dictionary.presets[presetId] }));
+    setStatus({ key: 'presetLoaded', preset: presetId });
   };
 
   const resetGrid = () => {
@@ -197,7 +202,7 @@ export default function App() {
     playResetSound();
     pushHistory();
     restoreSnapshot(createBoard());
-    setStatusMessage(dictionary.status.reset);
+    setStatus({ key: 'reset' });
   };
 
   const clearWalls = () => {
@@ -205,14 +210,14 @@ export default function App() {
     playResetSound();
     pushHistory();
     restoreSnapshot(createBoard(createGrid(startNode, targetNode), startNode, targetNode));
-    setStatusMessage(dictionary.status.wallsCleared);
+    setStatus({ key: 'wallsCleared' });
   };
 
   const clearPath = () => {
     if (isRunning) return;
     playResetSound();
     restoreSnapshot({ ...board, grid: cloneGridWithClearedSearch(grid) });
-    setStatusMessage(dictionary.status.pathCleared);
+    setStatus({ key: 'pathCleared' });
   };
 
   const stopSearch = () => {
@@ -220,7 +225,7 @@ export default function App() {
     setIsRunning(false);
     setBoard((current) => ({ ...current, grid: cloneGridWithClearedSearch(current.grid) }));
     clearResults();
-    setStatusMessage(dictionary.status.stopped);
+    setStatus({ key: 'stopped' });
   };
 
   const visualize = async () => {
@@ -231,7 +236,7 @@ export default function App() {
     setShowOnboarding(false);
     clearResults();
     setExplanationKey(algorithm);
-    setStatusMessage(translate(dictionary.status.searching, { algorithm: activeAlgorithm.name }));
+    setStatus({ key: 'searching', algorithm });
 
     const preparedGrid = cloneGridWithClearedSearch(grid);
     setBoard({ ...board, grid: preparedGrid });
@@ -260,11 +265,7 @@ export default function App() {
 
     const animationMs = Math.round(performance.now() - animationStartedAt);
     setStats({ ...getRunMetrics(result), animationMs });
-    setStatusMessage(
-      result.found
-        ? translate(dictionary.status.found, { algorithm: activeAlgorithm.name, count: result.pathLength })
-        : translate(dictionary.status.notFound, { algorithm: activeAlgorithm.name })
-    );
+    setStatus({ key: result.found ? 'found' : 'notFound', algorithm, count: result.pathLength });
     if (result.found) {
       playGoalReachedSound();
     } else {
@@ -283,7 +284,7 @@ export default function App() {
       return { id, found: result.found, ...getRunMetrics(result) };
     });
     setComparisonRows(rows);
-    setStatusMessage(dictionary.status.compared);
+    setStatus({ key: 'compared' });
   };
 
   return (
@@ -297,7 +298,7 @@ export default function App() {
           </div>
         </div>
         <div className="top-actions">
-          <LanguageSwitch language={language} disabled={isRunning} onChange={switchLanguage} />
+          <LanguageSwitch language={language} onChange={switchLanguage} />
           <button
             className="theme-toggle icon-theme-toggle"
             aria-label={theme === 'dark' ? dictionary.app.lightMode : dictionary.app.darkMode}
@@ -305,7 +306,7 @@ export default function App() {
             disabled={isRunning}
             onClick={() => {
               playClickSound();
-              setTheme(theme === 'dark' ? 'light' : 'dark');
+              setPreferences((current) => ({ ...current, theme: current.theme === 'dark' ? 'light' : 'dark' }));
             }}
           >
             {theme === 'dark' ? '☀️' : '🌙'}
@@ -325,7 +326,7 @@ export default function App() {
           isRunning={isRunning}
           onAlgorithmChange={(nextAlgorithm) => { playClickSound(); setAlgorithm(nextAlgorithm); }}
           onToolChange={(nextTool) => { playClickSound(); setTool(nextTool); }}
-          onSpeedChange={setSpeed}
+          onSpeedChange={(nextSpeed) => setPreferences((current) => ({ ...current, speed: nextSpeed }))}
           onPresetChange={loadPreset}
         />
         <div className="board-column">

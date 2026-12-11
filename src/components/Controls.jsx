@@ -1,4 +1,5 @@
 import { algorithmIds } from '../algorithms/pathfinding.js';
+import { MAX_SPEED, MIN_SPEED } from '../utils/preferences.js';
 import { presetIds } from '../utils/presets.js';
 
 const toolIcons = {
@@ -60,7 +61,7 @@ export default function Controls({ dictionary, algorithm, tool, speed, preset, i
 
       <label>
         {dictionary.controls.animationSpeed}
-        <input disabled={isRunning} type="range" min="1" max="100" value={speed} onChange={(event) => onSpeedChange(Number(event.target.value))} />
+        <input disabled={isRunning} type="range" min={MIN_SPEED} max={MAX_SPEED} value={speed} onChange={(event) => onSpeedChange(Number(event.target.value))} />
       </label>
     </aside>
   );

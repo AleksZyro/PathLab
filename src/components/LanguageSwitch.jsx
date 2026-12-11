@@ -25,13 +25,13 @@ function UnitedKingdomFlag() {
   );
 }
 
-export default function LanguageSwitch({ language, disabled, onChange }) {
+export default function LanguageSwitch({ language, onChange }) {
   return (
     <div className="language-switch" aria-label="Language switch">
-      <button className={language === 'de' ? 'active flag-button' : 'flag-button'} disabled={disabled} onClick={() => onChange('de')} title="Deutsch" aria-label="Deutsch">
+      <button className={language === 'de' ? 'active flag-button' : 'flag-button'} onClick={() => onChange('de')} title="Deutsch" aria-label="Deutsch">
         <GermanyFlag />
       </button>
-      <button className={language === 'en' ? 'active flag-button' : 'flag-button'} disabled={disabled} onClick={() => onChange('en')} title="English" aria-label="English">
+      <button className={language === 'en' ? 'active flag-button' : 'flag-button'} onClick={() => onChange('en')} title="English" aria-label="English">
         <UnitedKingdomFlag />
       </button>
     </div>

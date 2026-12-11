@@ -3,11 +3,14 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from '../src/App.jsx';
+import de from '../src/i18n/de.json';
+import en from '../src/i18n/en.json';
 
 let host;
 let root;
 beforeEach(async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  window.localStorage.clear();
   host = document.body.appendChild(document.createElement('div'));
   root = createRoot(host);
   await act(() => root.render(createElement(App)));
@@ -16,8 +19,38 @@ afterEach(async () => {
   await act(() => root.unmount());
   host.remove();
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
+
+function click(selector) {
+  return act(() => host.querySelector(selector).click());
+}
+
+async function remount() {
+  await act(() => root.unmount());
+  root = createRoot(host);
+  await act(() => root.render(createElement(App)));
+}
+
+function setSpeed(value) {
+  const input = host.querySelector('input[type="range"]');
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  return act(() => {
+    setter.call(input, value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
+function status() {
+  return host.querySelector('.action-status').textContent;
+}
+
+function expectPreferences(languageLabel, theme, speed) {
+  expect(host.querySelector('.flag-button.active').ariaLabel).toBe(languageLabel);
+  expect(host.querySelector('.app').classList.contains(theme)).toBe(true);
+  expect(host.querySelector('input[type="range"]').value).toBe(String(speed));
+}
 
 it('keeps Undo disabled after trying to paint an endpoint', async () => {
   await act(() => host.querySelector('.cell.start').click());
@@ -67,4 +100,116 @@ it('shows the resulting path immediately when reduced motion is requested', asyn
 
   expect(button.textContent).not.toBe('Suche stoppen');
   expect(host.querySelectorAll('.grid .path').length).toBeGreaterThan(0);
+});
+
+it.each([true, false])('translates an animated search and its result (path found: %s)', async (found) => {
+  vi.useFakeTimers();
+  if (!found) {
+    const { row, col } = host.querySelector('.cell.target').dataset;
+    for (const [dr, dc] of [[-1, 0], [0, -1], [1, 0], [0, 1]]) {
+      await click(`[data-row="${Number(row) + dr}"][data-col="${Number(col) + dc}"]`);
+    }
+  }
+
+  await click('.top-action-row .primary');
+  expect(status()).toBe(de.status.searching.replace('{{algorithm}}', de.algorithms.bfs.name));
+  await click('[aria-label="English"]');
+  expect(status()).toBe(en.status.searching.replace('{{algorithm}}', en.algorithms.bfs.name));
+  await act(() => vi.runAllTimersAsync());
+
+  const metricValues = () => Array.from(host.querySelectorAll('.stats-grid strong'), (node) => node.textContent);
+  const metrics = metricValues();
+  const pathCells = host.querySelectorAll('.grid .path').length;
+  const completedStatus = (dictionary) => dictionary.status[found ? 'found' : 'notFound']
+    .replace('{{algorithm}}', dictionary.algorithms.bfs.name)
+    .replace('{{count}}', metrics[1]);
+
+  expect(status()).toBe(completedStatus(en));
+  expect(pathCells > 0).toBe(found);
+  await click('[aria-label="Deutsch"]');
+  expect(status()).toBe(completedStatus(de));
+  expect(metricValues()).toEqual(metrics);
+  expect(host.querySelectorAll('.grid .path')).toHaveLength(pathCells);
+});
+
+it('restores changed preferences on mount', async () => {
+  expectPreferences('Deutsch', 'dark', 45);
+  await click('[aria-label="English"]');
+  await click('.theme-toggle');
+  await setSpeed('76');
+  await remount();
+  expectPreferences('English', 'light', 76);
+});
+
+it('uses per-setting defaults for invalid or malformed stored preferences', async () => {
+  const key = 'pathlab.preferences';
+  window.localStorage.setItem(key, JSON.stringify({ language: 'en', theme: 'sepia', speed: 101 }));
+  await remount();
+  expectPreferences('English', 'dark', 45);
+
+  window.localStorage.setItem(key, JSON.stringify({ language: 'xx', theme: 'light', speed: 1 }));
+  await remount();
+  expectPreferences('Deutsch', 'light', 1);
+
+  window.localStorage.setItem(key, '{');
+  await remount();
+  expectPreferences('Deutsch', 'dark', 45);
+});
+
+it('allows preference changes even when storage access is denied', async () => {
+  const denyStorage = () => { throw new DOMException('Storage denied', 'SecurityError'); };
+  vi.spyOn(Storage.prototype, 'getItem').mockImplementation(denyStorage);
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(denyStorage);
+  await remount();
+  expectPreferences('Deutsch', 'dark', 45);
+
+  await click('[aria-label="English"]');
+  await click('.theme-toggle');
+  await setSpeed('90');
+  expectPreferences('English', 'light', 90);
+});
+
+it('keeps a stroke with its initiating pointer and undoes it in one step', async () => {
+  const [first, second, untouched, next] = host.querySelectorAll('.cell.empty');
+  const grid = host.querySelector('.grid');
+  const hitTest = vi.fn();
+  const originalHitTest = Object.getOwnPropertyDescriptor(document, 'elementFromPoint');
+  Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: hitTest });
+  const pointer = (target, type, pointerId, isPrimary = true) => act(() => {
+    target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'touch', pointerId, isPrimary, button: 0 }));
+  });
+
+  try {
+    await pointer(host.querySelector('.cell.start'), 'pointerdown', 1);
+    hitTest.mockReturnValue(first);
+    await pointer(grid, 'pointermove', 1);
+    expect(first.classList.contains('wall')).toBe(true);
+
+    await pointer(untouched, 'pointerdown', 2, false);
+    hitTest.mockReturnValue(untouched);
+    await pointer(untouched, 'pointermove', 2, false);
+    await pointer(untouched, 'pointerup', 2, false);
+    expect(untouched.classList.contains('empty')).toBe(true);
+
+    hitTest.mockReturnValue(second);
+    await pointer(grid, 'pointermove', 1);
+    expect(second.classList.contains('wall')).toBe(true);
+    await pointer(grid, 'pointercancel', 1);
+    hitTest.mockReturnValue(untouched);
+    await pointer(grid, 'pointermove', 1);
+    expect(untouched.classList.contains('empty')).toBe(true);
+
+    await click('.history-button');
+    expect(host.querySelectorAll('.grid .wall')).toHaveLength(0);
+    expect(host.querySelector('.history-button').disabled).toBe(true);
+
+    await pointer(next, 'pointerdown', 3);
+    await pointer(grid, 'pointerup', 3);
+    await pointer(grid, 'pointermove', 3);
+    expect(next.classList.contains('wall')).toBe(true);
+    expect(untouched.classList.contains('empty')).toBe(true);
+  } finally {
+    if (originalHitTest) Object.defineProperty(document, 'elementFromPoint', originalHitTest);
+    else Reflect.deleteProperty(document, 'elementFromPoint');
+  }
 });
