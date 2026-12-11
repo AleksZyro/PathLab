@@ -40,16 +40,17 @@ function getMergedCellClasses(grid, cell) {
 }
 
 export default function GridBoard({ dictionary, grid, isRunning, tool, terrainCost, onCellAction, onHoverCell, onLeaveGrid }) {
-  const isPainting = useRef(false);
+  const activeStroke = useRef(null);
   const [focusKey, setFocusKey] = useState(null);
-  const lastPaintedCell = useRef(null);
   const isBrushTool = brushTools.includes(tool);
 
-  const paintCell = (row, col, options) => {
-    const key = makeKey(row, col);
-    if (lastPaintedCell.current === key && !options.commitHistory) return;
-    lastPaintedCell.current = key;
-    onCellAction(row, col, options);
+  const paintStrokeCell = (stroke, cell) => {
+    const key = makeKey(cell.row, cell.col);
+    if (stroke.lastKey === key) return;
+    stroke.lastKey = key;
+    if (onCellAction(cell.row, cell.col, { commitHistory: !stroke.changed })) {
+      stroke.changed = true;
+    }
   };
 
   const getCell = (element, boardElement) => {
@@ -61,27 +62,31 @@ export default function GridBoard({ dictionary, grid, isRunning, tool, terrainCo
   const handlePointerDown = (event) => {
     const cell = getCell(event.target, event.currentTarget);
     if (!cell) return;
-    if (isRunning || !event.isPrimary || event.button !== 0) return;
+    if (activeStroke.current || isRunning || !event.isPrimary || event.button !== 0) return;
     event.preventDefault();
 
-    isPainting.current = isBrushTool;
-    paintCell(cell.row, cell.col, { commitHistory: true });
+    if (!isBrushTool) {
+      onCellAction(cell.row, cell.col, { commitHistory: true });
+      return;
+    }
+    const stroke = { pointerId: event.pointerId, lastKey: null, changed: false };
+    activeStroke.current = stroke;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    paintStrokeCell(stroke, cell);
   };
 
   const handlePointerMove = (event) => {
-    const cell = getCell(event.target, event.currentTarget);
+    const stroke = activeStroke.current;
+    if (stroke && event.pointerId !== stroke.pointerId) return;
+    const target = stroke ? document.elementFromPoint(event.clientX, event.clientY) : event.target;
+    const cell = getCell(target, event.currentTarget);
     if (!cell) return;
     onHoverCell(cell);
-    if (!isPainting.current || !isBrushTool || isRunning) return;
-
-    const pointedCell = getCell(document.elementFromPoint(event.clientX, event.clientY), event.currentTarget);
-    if (!pointedCell) return;
-    paintCell(pointedCell.row, pointedCell.col, { commitHistory: false });
+    if (stroke && isBrushTool && !isRunning) paintStrokeCell(stroke, cell);
   };
 
-  const stopPainting = () => {
-    isPainting.current = false;
-    lastPaintedCell.current = null;
+  const stopPainting = (event) => {
+    if (activeStroke.current?.pointerId === event.pointerId) activeStroke.current = null;
   };
 
   const handleCellKeyDown = (event) => {
@@ -109,7 +114,7 @@ export default function GridBoard({ dictionary, grid, isRunning, tool, terrainCo
 
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      paintCell(cell.row, cell.col, { commitHistory: true });
+      onCellAction(cell.row, cell.col, { commitHistory: true });
     }
   };
 
@@ -119,7 +124,7 @@ export default function GridBoard({ dictionary, grid, isRunning, tool, terrainCo
     .replace('{{column}}', String(cell.col + 1));
 
   return (
-    <section className="board-card" aria-labelledby="grid-title" onPointerLeave={() => { stopPainting(); onLeaveGrid(); }} onPointerUp={stopPainting} onPointerCancel={stopPainting}>
+    <section className="board-card" aria-labelledby="grid-title" onPointerLeave={onLeaveGrid} onPointerUp={stopPainting} onPointerCancel={stopPainting}>
       <div className="board-header">
         <h2 id="grid-title" className="sr-only">{dictionary.grid.title}</h2>
         <div className="legend">
@@ -147,10 +152,11 @@ export default function GridBoard({ dictionary, grid, isRunning, tool, terrainCo
           onClick={(event) => {
             if (isRunning || event.detail !== 0) return;
             const cell = getCell(event.target, event.currentTarget);
-            if (cell) paintCell(cell.row, cell.col, { commitHistory: true });
+            if (cell) onCellAction(cell.row, cell.col, { commitHistory: true });
           }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
+          onLostPointerCapture={stopPainting}
         >
           {grid.map((gridRow) => gridRow.map((cell) => (
             <GridCell
