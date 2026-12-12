@@ -162,6 +162,17 @@ it('announces the localized language selector and its active choice', async () =
   expect(host.querySelector('.app-footer a').getAttribute('href')).toBe('./privacy-en.html');
 });
 
+it('explains brush drawing for mouse, touch, and stylus users', async () => {
+  const onboarding = host.querySelector('.onboarding-card').textContent.toLowerCase();
+  expect(onboarding).toContain('finger');
+  expect(onboarding).toContain('stift');
+
+  await act(() => host.querySelector('.flag-button[aria-label="English"]').click());
+  const englishOnboarding = host.querySelector('.onboarding-card').textContent.toLowerCase();
+  expect(englishOnboarding).toContain('finger');
+  expect(englishOnboarding).toContain('stylus');
+});
+
 it('uses per-setting defaults for invalid or malformed stored preferences', async () => {
   const key = 'pathlab.preferences';
   window.localStorage.setItem(key, JSON.stringify({ language: 'en', theme: 'sepia', speed: 101 }));

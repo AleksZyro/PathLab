@@ -22,7 +22,7 @@ Das Spielfeld besteht aus vielen kleinen Feldern. Einige Felder können Wände o
 ## Bedienung
 
 1. Wähle links ein Werkzeug aus.
-2. Halte die Maustaste gedrückt und ziehe über das Grid, um mehrere Felder wie mit einem Pinsel zu bearbeiten.
+2. Ziehe mit gedrückter Maustaste oder mit Finger beziehungsweise Stift über das Grid, um mehrere Felder wie mit einem Pinsel zu bearbeiten.
 3. Zeichne Wände, Wasser oder Schlamm ins Grid.
 4. Setze bei Bedarf Start und Ziel neu.
 5. Wähle einen Algorithmus aus.

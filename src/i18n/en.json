@@ -10,7 +10,7 @@
   },
   "onboarding": {
     "title": "Ready to explore?",
-    "text": "Hold the mouse button and drag across the grid to paint walls, water, or mud like a brush.",
+    "text": "Drag across the grid with the mouse button held down, or with a finger or stylus, to paint walls, water, or mud like a brush.",
     "steps": [
       "Paint walls, water, or mud with drag drawing",
       "Move start and target if needed",
@@ -40,7 +40,7 @@
   },
   "brush": {
     "title": "Brush mode",
-    "text": "Hold the mouse button and drag across the grid. Start and target are still placed with single clicks."
+    "text": "Drag across the grid with the mouse button held down, or with a finger or stylus. Start and target are still placed with single clicks."
   },
   "explain": {
     "toggle": "Open clues",
