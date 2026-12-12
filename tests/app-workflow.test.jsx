@@ -175,6 +175,25 @@ it('announces the localized drawing and node tool groups', async () => {
   expect(nodeTools.getAttribute('aria-label')).toBe(en.controls.nodeTools);
 });
 
+it('updates the pressed state when drawing and endpoint tools change', async () => {
+  const wall = host.querySelector('.drawing-tools .wall');
+  const water = host.querySelector('.drawing-tools .water');
+  const start = host.querySelector('.node-tools .start');
+  const target = host.querySelector('.node-tools .target');
+
+  expect(wall.getAttribute('aria-pressed')).toBe('true');
+  await act(() => water.click());
+  expect(water.getAttribute('aria-pressed')).toBe('true');
+  expect(wall.getAttribute('aria-pressed')).toBe('false');
+
+  await act(() => start.click());
+  expect(start.getAttribute('aria-pressed')).toBe('true');
+  expect(water.getAttribute('aria-pressed')).toBe('false');
+  await act(() => target.click());
+  expect(target.getAttribute('aria-pressed')).toBe('true');
+  expect(start.getAttribute('aria-pressed')).toBe('false');
+});
+
 it('explains brush drawing for mouse, touch, and stylus users', async () => {
   const onboarding = host.querySelector('.onboarding-card').textContent.toLowerCase();
   expect(onboarding).toContain('finger');
