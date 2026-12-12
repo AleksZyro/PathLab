@@ -39,6 +39,24 @@ describe('pathfinding behavior', () => {
     }
   });
 
+  it.each([runBfs, runDfs])('reports an isolated target and coincident endpoints consistently (%#)', (run) => {
+    const isolatedGrid = createGrid(start, target);
+    for (const row of isolatedGrid) {
+      for (const cell of row) {
+        if (cell.type !== 'start' && cell.type !== 'target') cell.type = 'wall';
+      }
+    }
+    const unreachable = run(isolatedGrid, start, target);
+    expect(unreachable).toMatchObject({ found: false, path: [], pathLength: 0, pathCost: 0 });
+
+    expect(run(createGrid(start, start), start, start)).toMatchObject({
+      found: true,
+      path: [],
+      pathLength: 0,
+      pathCost: 0
+    });
+  });
+
   it('finds a reproducible weighted route without using blocked cells', () => {
     let grid = createGrid(start, target);
     grid = applyCells(grid, [{ row: 2, col: 3 }, { row: 1, col: 3 }], 'wall');
