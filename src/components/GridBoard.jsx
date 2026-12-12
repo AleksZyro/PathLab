@@ -63,6 +63,7 @@ export default function GridBoard({ dictionary, grid, isRunning, tool, terrainCo
     const cell = getCell(event.target, event.currentTarget);
     if (!cell) return;
     if (activeStroke.current || isRunning || !event.isPrimary || event.button !== 0) return;
+    event.target.closest('[data-grid-cell="true"]')?.focus();
     event.preventDefault();
 
     if (!isBrushTool) {

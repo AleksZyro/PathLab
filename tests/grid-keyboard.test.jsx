@@ -49,6 +49,20 @@ it('returns by Tab to the last cell reached with the arrow keys', async () => {
   expect(host.querySelectorAll('.cell[tabindex="0"]')).toHaveLength(1);
 });
 
+it('focuses a pointer-selected cell before keyboard navigation', async () => {
+  const selected = cell(3, 4);
+  const pointerDown = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 });
+  Object.defineProperties(pointerDown, {
+    isPrimary: { value: true },
+    pointerId: { value: 1 }
+  });
+
+  await act(() => selected.dispatchEvent(pointerDown));
+  expect(document.activeElement).toBe(selected);
+  await press(selected, 'ArrowRight');
+  expect(document.activeElement).toBe(cell(3, 5));
+});
+
 it('supports row and board boundaries with Home and End', async () => {
   const start = host.querySelector('.cell.start');
   const row = Number(start.dataset.row);
