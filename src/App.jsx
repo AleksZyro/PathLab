@@ -70,6 +70,9 @@ export default function App() {
   const { language, theme, speed } = preferences;
   const dictionary = dictionaries[language];
   useEffect(() => writePreferences(preferences), [preferences]);
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
   const [board, setBoard] = useState(createBoard);
   const { grid, startNode, targetNode, preset } = board;
   const [tool, setTool] = useState('wall');
@@ -369,7 +372,7 @@ export default function App() {
       <ComparePanel dictionary={dictionary} rows={comparisonRows} />
       <footer className="app-footer">
         <span>{dictionary.app.localProcessing}</span>
-        <a href={PRIVACY_URL}>{dictionary.app.privacy}</a>
+        <a href={language === 'en' ? './privacy-en.html' : PRIVACY_URL}>{dictionary.app.privacy}</a>
       </footer>
     </main>
   );
