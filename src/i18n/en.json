@@ -3,6 +3,8 @@
     "eyebrow": "Interactive pathfinding visualizer",
     "title": "PathLab",
     "languageSwitch": "Choose language",
+    "localProcessing": "PathLab processes all grid data locally in your browser.",
+    "privacy": "Privacy",
     "lightMode": "Light mode",
     "darkMode": "Dark mode"
   },

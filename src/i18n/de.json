@@ -3,6 +3,8 @@
     "eyebrow": "Interaktiver Visualisierer für Wegfindungsalgorithmen",
     "title": "PathLab",
     "languageSwitch": "Sprache auswählen",
+    "localProcessing": "PathLab berechnet alle Rasterdaten lokal im Browser.",
+    "privacy": "Datenschutz",
     "lightMode": "Heller Modus",
     "darkMode": "Dunkler Modus"
   },

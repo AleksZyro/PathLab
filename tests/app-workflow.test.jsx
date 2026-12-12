@@ -155,6 +155,8 @@ it('announces the localized language selector and its active choice', async () =
   expect(group.getAttribute('aria-label')).toBe(en.app.languageSwitch);
   expect(german.getAttribute('aria-pressed')).toBe('false');
   expect(english.getAttribute('aria-pressed')).toBe('true');
+  expect(host.querySelector('.app-footer span').textContent).toBe(en.app.localProcessing);
+  expect(host.querySelector('.app-footer a').textContent).toBe(en.app.privacy);
 });
 
 it('uses per-setting defaults for invalid or malformed stored preferences', async () => {

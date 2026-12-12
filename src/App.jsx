@@ -368,8 +368,8 @@ export default function App() {
 
       <ComparePanel dictionary={dictionary} rows={comparisonRows} />
       <footer className="app-footer">
-        <span>PathLab berechnet alle Rasterdaten lokal im Browser.</span>
-        <a href={PRIVACY_URL}>Datenschutz</a>
+        <span>{dictionary.app.localProcessing}</span>
+        <a href={PRIVACY_URL}>{dictionary.app.privacy}</a>
       </footer>
     </main>
   );
