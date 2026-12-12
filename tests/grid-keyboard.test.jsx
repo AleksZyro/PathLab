@@ -87,6 +87,22 @@ it('supports row and board boundaries with Home and End', async () => {
   expect(document.activeElement).toBe(cell(0, 0));
 });
 
+it('keeps arrow navigation inside the grid at all four edges', async () => {
+  const topLeft = cell(0, 0);
+  const bottomRight = cell(16, 30);
+  await act(() => topLeft.focus());
+  for (const key of ['ArrowUp', 'ArrowLeft']) {
+    await press(topLeft, key);
+    expect(document.activeElement).toBe(topLeft);
+  }
+
+  await act(() => bottomRight.focus());
+  for (const key of ['ArrowDown', 'ArrowRight']) {
+    await press(bottomRight, key);
+    expect(document.activeElement).toBe(bottomRight);
+  }
+});
+
 it('runs one cell action for a synthesized activation and no action for the pointer click', async () => {
   const target = cell(0, 0);
   await act(() => target.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })));
