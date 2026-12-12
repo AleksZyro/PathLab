@@ -173,6 +173,17 @@ it('explains brush drawing for mouse, touch, and stylus users', async () => {
   expect(englishOnboarding).toContain('stylus');
 });
 
+it('explains that cell information is available by focus as well as pointing', async () => {
+  const english = host.querySelector('.flag-button[aria-label="English"]');
+  await act(() => english.click());
+  const cellInfo = host.querySelector('.stable-hover-box');
+  expect(cellInfo.textContent).toContain(en.hover.empty);
+
+  await act(() => host.querySelector('.cell.empty').focus());
+  expect(cellInfo.textContent).toContain(en.hover.type);
+  expect(cellInfo.textContent).not.toContain(en.hover.empty);
+});
+
 it('uses per-setting defaults for invalid or malformed stored preferences', async () => {
   const key = 'pathlab.preferences';
   window.localStorage.setItem(key, JSON.stringify({ language: 'en', theme: 'sepia', speed: 101 }));

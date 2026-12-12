@@ -96,7 +96,7 @@
     "type": "Typ",
     "cost": "Kosten",
     "position": "Position",
-    "empty": "Bewege die Maus über ein Feld."
+    "empty": "Fokussiere ein Feld oder zeige mit dem Zeiger darauf."
   },
   "cost": {
     "shortLabel": "Kosten"

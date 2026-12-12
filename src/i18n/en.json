@@ -96,7 +96,7 @@
     "type": "Type",
     "cost": "Cost",
     "position": "Position",
-    "empty": "Move the mouse over a cell."
+    "empty": "Focus a cell or point at it."
   },
   "cost": {
     "shortLabel": "Cost"
