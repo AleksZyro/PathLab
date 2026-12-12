@@ -140,6 +140,8 @@ export default function GridBoard({ dictionary, grid, isRunning, tool, terrainCo
       <div className="grid-viewport">
         <div
           className="grid"
+          role="group"
+          aria-label={dictionary.grid.title}
           aria-describedby="grid-instructions"
           style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}
           onFocus={(event) => {

@@ -49,6 +49,14 @@ it('returns by Tab to the last cell reached with the arrow keys', async () => {
   expect(host.querySelectorAll('.cell[tabindex="0"]')).toHaveLength(1);
 });
 
+it('labels the grid group and its keyboard instructions', () => {
+  const grid = host.querySelector('.grid');
+  expect(grid.getAttribute('role')).toBe('group');
+  expect(grid.getAttribute('aria-label')).toBe(dictionary.grid.title);
+  expect(grid.getAttribute('aria-describedby')).toBe('grid-instructions');
+  expect(host.querySelector('#grid-instructions').textContent).toBe(dictionary.grid.instructions);
+});
+
 it('focuses a pointer-selected cell before keyboard navigation', async () => {
   const selected = cell(3, 4);
   const pointerDown = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 });
