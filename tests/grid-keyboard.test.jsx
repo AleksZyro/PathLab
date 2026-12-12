@@ -57,6 +57,11 @@ it('labels the grid group and its keyboard instructions', () => {
   expect(host.querySelector('#grid-instructions').textContent).toBe(dictionary.grid.instructions);
 });
 
+it('labels cells with their terrain and one-based coordinates', () => {
+  expect(cell(2, 3).getAttribute('aria-label')).toBe('Empty, row 3, column 4');
+  expect(cell(8, 7).getAttribute('aria-label')).toBe('Start, row 9, column 8');
+});
+
 it('focuses a pointer-selected cell before keyboard navigation', async () => {
   const selected = cell(3, 4);
   const pointerDown = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 });
