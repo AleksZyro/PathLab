@@ -141,6 +141,22 @@ it('restores changed preferences on mount', async () => {
   expectPreferences('English', 'light', 76);
 });
 
+it('announces the localized language selector and its active choice', async () => {
+  const group = host.querySelector('.language-switch');
+  const german = host.querySelector('.flag-button[aria-label="Deutsch"]');
+  const english = host.querySelector('.flag-button[aria-label="English"]');
+
+  expect(group.getAttribute('role')).toBe('group');
+  expect(group.getAttribute('aria-label')).toBe(de.app.languageSwitch);
+  expect(german.getAttribute('aria-pressed')).toBe('true');
+  expect(english.getAttribute('aria-pressed')).toBe('false');
+
+  await act(() => english.click());
+  expect(group.getAttribute('aria-label')).toBe(en.app.languageSwitch);
+  expect(german.getAttribute('aria-pressed')).toBe('false');
+  expect(english.getAttribute('aria-pressed')).toBe('true');
+});
+
 it('uses per-setting defaults for invalid or malformed stored preferences', async () => {
   const key = 'pathlab.preferences';
   window.localStorage.setItem(key, JSON.stringify({ language: 'en', theme: 'sepia', speed: 101 }));

@@ -2,6 +2,7 @@
   "app": {
     "eyebrow": "Interactive pathfinding visualizer",
     "title": "PathLab",
+    "languageSwitch": "Choose language",
     "lightMode": "Light mode",
     "darkMode": "Dark mode"
   },

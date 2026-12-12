@@ -298,7 +298,7 @@ export default function App() {
           </div>
         </div>
         <div className="top-actions">
-          <LanguageSwitch language={language} onChange={switchLanguage} />
+          <LanguageSwitch language={language} label={dictionary.app.languageSwitch} onChange={switchLanguage} />
           <button
             className="theme-toggle icon-theme-toggle"
             aria-label={theme === 'dark' ? dictionary.app.lightMode : dictionary.app.darkMode}

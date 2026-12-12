@@ -2,6 +2,7 @@
   "app": {
     "eyebrow": "Interaktiver Visualisierer für Wegfindungsalgorithmen",
     "title": "PathLab",
+    "languageSwitch": "Sprache auswählen",
     "lightMode": "Heller Modus",
     "darkMode": "Dunkler Modus"
   },
