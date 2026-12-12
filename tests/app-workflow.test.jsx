@@ -162,6 +162,19 @@ it('announces the localized language selector and its active choice', async () =
   expect(host.querySelector('.app-footer a').getAttribute('href')).toBe('./privacy-en.html');
 });
 
+it('announces the localized drawing and node tool groups', async () => {
+  const drawingTools = host.querySelector('.drawing-tools');
+  const nodeTools = host.querySelector('.node-tools');
+  expect(drawingTools.getAttribute('role')).toBe('group');
+  expect(drawingTools.getAttribute('aria-label')).toBe(de.controls.drawingTools);
+  expect(nodeTools.getAttribute('role')).toBe('group');
+  expect(nodeTools.getAttribute('aria-label')).toBe(de.controls.nodeTools);
+
+  await click('[aria-label="English"]');
+  expect(drawingTools.getAttribute('aria-label')).toBe(en.controls.drawingTools);
+  expect(nodeTools.getAttribute('aria-label')).toBe(en.controls.nodeTools);
+});
+
 it('explains brush drawing for mouse, touch, and stylus users', async () => {
   const onboarding = host.querySelector('.onboarding-card').textContent.toLowerCase();
   expect(onboarding).toContain('finger');

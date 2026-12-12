@@ -24,6 +24,7 @@
     "algorithm": "Algorithm",
     "preset": "Load example",
     "animationSpeed": "Animation speed",
+    "drawingTools": "Drawing tools",
     "run": "Run visualization",
     "running": "Running...",
     "compare": "Compare all",
