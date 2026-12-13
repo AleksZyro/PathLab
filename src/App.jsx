@@ -70,6 +70,9 @@ export default function App() {
   const { language, theme, speed } = preferences;
   const dictionary = dictionaries[language];
   useEffect(() => writePreferences(preferences), [preferences]);
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
   const [board, setBoard] = useState(createBoard);
   const { grid, startNode, targetNode, preset } = board;
   const [tool, setTool] = useState('wall');
@@ -298,7 +301,7 @@ export default function App() {
           </div>
         </div>
         <div className="top-actions">
-          <LanguageSwitch language={language} onChange={switchLanguage} />
+          <LanguageSwitch language={language} label={dictionary.app.languageSwitch} onChange={switchLanguage} />
           <button
             className="theme-toggle icon-theme-toggle"
             aria-label={theme === 'dark' ? dictionary.app.lightMode : dictionary.app.darkMode}
@@ -368,8 +371,8 @@ export default function App() {
 
       <ComparePanel dictionary={dictionary} rows={comparisonRows} />
       <footer className="app-footer">
-        <span>PathLab berechnet alle Rasterdaten lokal im Browser.</span>
-        <a href={PRIVACY_URL}>Datenschutz</a>
+        <span>{dictionary.app.localProcessing}</span>
+        <a href={language === 'en' ? './privacy-en.html' : PRIVACY_URL}>{dictionary.app.privacy}</a>
       </footer>
     </main>
   );

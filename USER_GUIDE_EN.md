@@ -22,7 +22,7 @@ The board is made of small cells. Some cells can be walls or weighted terrain. T
 ## Basic use
 
 1. Choose a tool on the left.
-2. Hold the mouse button and drag across the grid to edit multiple cells like a brush.
+2. Drag with the mouse button held down, or with a finger or stylus, to edit multiple cells like a brush.
 3. Draw walls, water, or mud on the grid.
 4. Move the start or target if needed.
 5. Choose an algorithm.

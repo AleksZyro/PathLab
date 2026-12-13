@@ -2,12 +2,15 @@
   "app": {
     "eyebrow": "Interactive pathfinding visualizer",
     "title": "PathLab",
+    "languageSwitch": "Choose language",
+    "localProcessing": "PathLab processes all grid data locally in your browser.",
+    "privacy": "Privacy",
     "lightMode": "Light mode",
     "darkMode": "Dark mode"
   },
   "onboarding": {
     "title": "Ready to explore?",
-    "text": "Hold the mouse button and drag across the grid to paint walls, water, or mud like a brush.",
+    "text": "Drag across the grid with the mouse button held down, or with a finger or stylus, to paint walls, water, or mud like a brush.",
     "steps": [
       "Paint walls, water, or mud with drag drawing",
       "Move start and target if needed",
@@ -21,6 +24,7 @@
     "algorithm": "Algorithm",
     "preset": "Load example",
     "animationSpeed": "Animation speed",
+    "drawingTools": "Drawing tools",
     "run": "Run visualization",
     "running": "Running...",
     "compare": "Compare all",
@@ -37,7 +41,7 @@
   },
   "brush": {
     "title": "Brush mode",
-    "text": "Hold the mouse button and drag across the grid. Start and target are still placed with single clicks."
+    "text": "Drag across the grid with the mouse button held down, or with a finger or stylus. Start and target are still placed with single clicks."
   },
   "explain": {
     "toggle": "Open clues",
@@ -93,7 +97,7 @@
     "type": "Type",
     "cost": "Cost",
     "position": "Position",
-    "empty": "Move the mouse over a cell."
+    "empty": "Focus a cell or point at it."
   },
   "cost": {
     "shortLabel": "Cost"

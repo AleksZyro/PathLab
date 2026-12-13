@@ -2,12 +2,15 @@
   "app": {
     "eyebrow": "Interaktiver Visualisierer für Wegfindungsalgorithmen",
     "title": "PathLab",
+    "languageSwitch": "Sprache auswählen",
+    "localProcessing": "PathLab berechnet alle Rasterdaten lokal im Browser.",
+    "privacy": "Datenschutz",
     "lightMode": "Heller Modus",
     "darkMode": "Dunkler Modus"
   },
   "onboarding": {
     "title": "Bereit zum Testen?",
-    "text": "Halte die Maus gedrückt und ziehe über das Grid, um wie mit einem Pinsel Wände, Wasser oder Schlamm zu zeichnen.",
+    "text": "Ziehe mit gedrückter Maustaste oder mit Finger beziehungsweise Stift über das Grid, um wie mit einem Pinsel Wände, Wasser oder Schlamm zu zeichnen.",
     "steps": [
       "Wände, Wasser oder Schlamm mit Drag-Zeichnen einfügen",
       "Start und Ziel bei Bedarf neu setzen",
@@ -21,6 +24,7 @@
     "algorithm": "Algorithmus",
     "preset": "Beispiel laden",
     "animationSpeed": "Animationsgeschwindigkeit",
+    "drawingTools": "Zeichenwerkzeuge",
     "run": "Visualisierung starten",
     "running": "Läuft...",
     "compare": "Alle vergleichen",
@@ -37,7 +41,7 @@
   },
   "brush": {
     "title": "Pinselmodus",
-    "text": "Halte die Maustaste gedrückt und ziehe über das Grid. Start und Ziel setzt du weiterhin per Einzelklick."
+    "text": "Ziehe mit gedrückter Maustaste oder mit Finger beziehungsweise Stift über das Grid. Start und Ziel setzt du weiterhin per Einzelklick."
   },
   "explain": {
     "toggle": "Hinweise öffnen",
@@ -93,7 +97,7 @@
     "type": "Typ",
     "cost": "Kosten",
     "position": "Position",
-    "empty": "Bewege die Maus über ein Feld."
+    "empty": "Fokussiere ein Feld oder zeige mit dem Zeiger darauf."
   },
   "cost": {
     "shortLabel": "Kosten"

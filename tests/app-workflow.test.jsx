@@ -21,6 +21,7 @@ afterEach(async () => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  document.documentElement.lang = 'de';
 });
 
 function click(selector) {
@@ -139,6 +140,80 @@ it('restores changed preferences on mount', async () => {
   await setSpeed('76');
   await remount();
   expectPreferences('English', 'light', 76);
+});
+
+it('announces the localized language selector and its active choice', async () => {
+  const group = host.querySelector('.language-switch');
+  const german = host.querySelector('.flag-button[aria-label="Deutsch"]');
+  const english = host.querySelector('.flag-button[aria-label="English"]');
+
+  expect(group.getAttribute('role')).toBe('group');
+  expect(group.getAttribute('aria-label')).toBe(de.app.languageSwitch);
+  expect(german.getAttribute('aria-pressed')).toBe('true');
+  expect(english.getAttribute('aria-pressed')).toBe('false');
+
+  await act(() => english.click());
+  expect(group.getAttribute('aria-label')).toBe(en.app.languageSwitch);
+  expect(german.getAttribute('aria-pressed')).toBe('false');
+  expect(english.getAttribute('aria-pressed')).toBe('true');
+  expect(document.documentElement.lang).toBe('en');
+  expect(host.querySelector('.app-footer span').textContent).toBe(en.app.localProcessing);
+  expect(host.querySelector('.app-footer a').textContent).toBe(en.app.privacy);
+  expect(host.querySelector('.app-footer a').getAttribute('href')).toBe('./privacy-en.html');
+});
+
+it('announces the localized drawing and node tool groups', async () => {
+  const drawingTools = host.querySelector('.drawing-tools');
+  const nodeTools = host.querySelector('.node-tools');
+  expect(drawingTools.getAttribute('role')).toBe('group');
+  expect(drawingTools.getAttribute('aria-label')).toBe(de.controls.drawingTools);
+  expect(nodeTools.getAttribute('role')).toBe('group');
+  expect(nodeTools.getAttribute('aria-label')).toBe(de.controls.nodeTools);
+
+  await click('[aria-label="English"]');
+  expect(drawingTools.getAttribute('aria-label')).toBe(en.controls.drawingTools);
+  expect(nodeTools.getAttribute('aria-label')).toBe(en.controls.nodeTools);
+});
+
+it('updates the pressed state when drawing and endpoint tools change', async () => {
+  const wall = host.querySelector('.drawing-tools .wall');
+  const water = host.querySelector('.drawing-tools .water');
+  const start = host.querySelector('.node-tools .start');
+  const target = host.querySelector('.node-tools .target');
+
+  expect(wall.getAttribute('aria-pressed')).toBe('true');
+  await act(() => water.click());
+  expect(water.getAttribute('aria-pressed')).toBe('true');
+  expect(wall.getAttribute('aria-pressed')).toBe('false');
+
+  await act(() => start.click());
+  expect(start.getAttribute('aria-pressed')).toBe('true');
+  expect(water.getAttribute('aria-pressed')).toBe('false');
+  await act(() => target.click());
+  expect(target.getAttribute('aria-pressed')).toBe('true');
+  expect(start.getAttribute('aria-pressed')).toBe('false');
+});
+
+it('explains brush drawing for mouse, touch, and stylus users', async () => {
+  const onboarding = host.querySelector('.onboarding-card').textContent.toLowerCase();
+  expect(onboarding).toContain('finger');
+  expect(onboarding).toContain('stift');
+
+  await act(() => host.querySelector('.flag-button[aria-label="English"]').click());
+  const englishOnboarding = host.querySelector('.onboarding-card').textContent.toLowerCase();
+  expect(englishOnboarding).toContain('finger');
+  expect(englishOnboarding).toContain('stylus');
+});
+
+it('explains that cell information is available by focus as well as pointing', async () => {
+  const english = host.querySelector('.flag-button[aria-label="English"]');
+  await act(() => english.click());
+  const cellInfo = host.querySelector('.stable-hover-box');
+  expect(cellInfo.textContent).toContain(en.hover.empty);
+
+  await act(() => host.querySelector('.cell.empty').focus());
+  expect(cellInfo.textContent).toContain(en.hover.type);
+  expect(cellInfo.textContent).not.toContain(en.hover.empty);
 });
 
 it('uses per-setting defaults for invalid or malformed stored preferences', async () => {

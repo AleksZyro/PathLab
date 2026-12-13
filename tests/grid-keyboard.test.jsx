@@ -49,6 +49,33 @@ it('returns by Tab to the last cell reached with the arrow keys', async () => {
   expect(host.querySelectorAll('.cell[tabindex="0"]')).toHaveLength(1);
 });
 
+it('labels the grid group and its keyboard instructions', () => {
+  const grid = host.querySelector('.grid');
+  expect(grid.getAttribute('role')).toBe('group');
+  expect(grid.getAttribute('aria-label')).toBe(dictionary.grid.title);
+  expect(grid.getAttribute('aria-describedby')).toBe('grid-instructions');
+  expect(host.querySelector('#grid-instructions').textContent).toBe(dictionary.grid.instructions);
+});
+
+it('labels cells with their terrain and one-based coordinates', () => {
+  expect(cell(2, 3).getAttribute('aria-label')).toBe('Empty, row 3, column 4');
+  expect(cell(8, 7).getAttribute('aria-label')).toBe('Start, row 9, column 8');
+});
+
+it('focuses a pointer-selected cell before keyboard navigation', async () => {
+  const selected = cell(3, 4);
+  const pointerDown = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 });
+  Object.defineProperties(pointerDown, {
+    isPrimary: { value: true },
+    pointerId: { value: 1 }
+  });
+
+  await act(() => selected.dispatchEvent(pointerDown));
+  expect(document.activeElement).toBe(selected);
+  await press(selected, 'ArrowRight');
+  expect(document.activeElement).toBe(cell(3, 5));
+});
+
 it('supports row and board boundaries with Home and End', async () => {
   const start = host.querySelector('.cell.start');
   const row = Number(start.dataset.row);
@@ -63,6 +90,22 @@ it('supports row and board boundaries with Home and End', async () => {
   expect(document.activeElement).toBe(cell(lastRow, last.length - 1));
   await press(document.activeElement, 'Home', { ctrlKey: true });
   expect(document.activeElement).toBe(cell(0, 0));
+});
+
+it('keeps arrow navigation inside the grid at all four edges', async () => {
+  const topLeft = cell(0, 0);
+  const bottomRight = cell(16, 30);
+  await act(() => topLeft.focus());
+  for (const key of ['ArrowUp', 'ArrowLeft']) {
+    await press(topLeft, key);
+    expect(document.activeElement).toBe(topLeft);
+  }
+
+  await act(() => bottomRight.focus());
+  for (const key of ['ArrowDown', 'ArrowRight']) {
+    await press(bottomRight, key);
+    expect(document.activeElement).toBe(bottomRight);
+  }
 });
 
 it('runs one cell action for a synthesized activation and no action for the pointer click', async () => {

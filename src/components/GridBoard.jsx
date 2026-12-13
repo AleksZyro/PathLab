@@ -63,6 +63,7 @@ export default function GridBoard({ dictionary, grid, isRunning, tool, terrainCo
     const cell = getCell(event.target, event.currentTarget);
     if (!cell) return;
     if (activeStroke.current || isRunning || !event.isPrimary || event.button !== 0) return;
+    event.target.closest('[data-grid-cell="true"]')?.focus();
     event.preventDefault();
 
     if (!isBrushTool) {
@@ -139,6 +140,8 @@ export default function GridBoard({ dictionary, grid, isRunning, tool, terrainCo
       <div className="grid-viewport">
         <div
           className="grid"
+          role="group"
+          aria-label={dictionary.grid.title}
           aria-describedby="grid-instructions"
           style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}
           onFocus={(event) => {

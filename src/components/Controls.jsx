@@ -32,7 +32,7 @@ export default function Controls({ dictionary, algorithm, tool, speed, preset, i
         </select>
       </label>
 
-      <div className="tool-grid drawing-tools">
+      <div className="tool-grid drawing-tools" role="group" aria-label={dictionary.controls.drawingTools}>
         {['wall', 'water', 'mud', 'erase'].map((toolId) => (
           <button key={toolId} disabled={isRunning} aria-pressed={tool === toolId} className={tool === toolId ? `active tool-button ${toolId}` : `tool-button ${toolId}`} onClick={() => onToolChange(toolId)}>
             {toolIcons[toolId] && <span aria-hidden="true">{toolIcons[toolId]}</span>}
@@ -41,7 +41,7 @@ export default function Controls({ dictionary, algorithm, tool, speed, preset, i
         ))}
       </div>
 
-      <div className="node-tools" aria-label={dictionary.controls.nodeTools}>
+      <div className="node-tools" role="group" aria-label={dictionary.controls.nodeTools}>
         {['start', 'target'].map((toolId) => (
           <button key={toolId} disabled={isRunning} aria-pressed={tool === toolId} className={tool === toolId ? `active node-tool ${toolId}` : `node-tool ${toolId}`} onClick={() => onToolChange(toolId)} title={dictionary.tools[toolId]} aria-label={dictionary.tools[toolId]}>
             <span className={`node-swatch ${toolId}`} aria-hidden="true" />
